@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Voop Hold">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://voop-hold.voop-apps.workers.dev http://localhost:8787; base-uri 'none'; form-action 'none'">
+<title>Voop Hold</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23ccc' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --fg:#ccc; --dim:#8c8c8c; --line:#2b2b2b; --panel:#0d0d0d; --btn:#1c1c1c; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; background:#000; color:var(--fg); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-text-size-adjust:100%; }
+h1,h2 { font-weight:600; margin:0; }
+h1 { font-size:20px; } h2 { font-size:16px; }
+p { margin:0; } .dim { color:var(--dim); font-size:14px; }
+button { font:inherit; font-size:15px; color:var(--fg); background:var(--btn); border:1px solid var(--line); border-radius:5px; min-height:44px; padding:8px 14px; cursor:pointer; touch-action:manipulation; transition:background .25s,color .25s; }
+@media (hover:hover) { button:hover:not(:disabled) { background:#292929; } }
+button.main { background:var(--fg); color:#000; border-color:var(--fg); font-weight:500; }
+@media (hover:hover) { button.main:hover:not(:disabled) { background:#e4e4e4; } }
+button.lit, button.main.lit { background:#fff; color:#000; transition:none; }
+button:disabled { opacity:.45; cursor:default; }
+button.quiet { background:none; border-color:transparent; text-decoration:underline; text-underline-offset:3px; padding:8px 4px; }
+:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+input[type=password] { width:100%; font:inherit; font-size:17px; padding:10px 13px; min-height:44px; border:1px solid var(--line); border-radius:5px; background:#fff; color:#000; }
+input::placeholder { color:#6f7480; }
+input[type=checkbox] { width:20px; height:20px; accent-color:#ccc; margin:0; flex:none; }
+
+#gate { min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:24px; }
+#gate form { width:100%; max-width:320px; display:grid; gap:9px; }
+#gate h1 { margin-bottom:10px; }
+.err { color:#ff9c8f; font-size:14px; min-height:20px; }
+
+#vault { max-width:720px; margin:0 auto; padding:max(14px,env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom)); display:grid; gap:28px; }
+#vault > * { min-width:0; }
+header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+header h1 { flex:1 1 130px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.between { justify-content:space-between; }
+#usage { display:flex; gap:7px; align-items:center; background:none; border-color:transparent; padding:8px 6px; }
+#usage svg { width:24px; height:24px; transform:rotate(-90deg); }
+#usage circle { fill:none; stroke:#333; stroke-width:3.5; }
+#usage #ring { stroke:var(--fg); stroke-dasharray:0 100; transition:stroke-dasharray .4s; }
+#usage.warn #ring { stroke:#e8b04b; } #usage.full #ring { stroke:#ff7c6b; }
+#usage.lit { background:#333; color:#fff; }
+section { display:grid; gap:10px; }
+section > * { min-width:0; }
+
+#drop { display:grid; gap:4px; place-items:center; text-align:center; width:100%; padding:30px 16px; border:1.5px dashed #555; background:var(--panel); border-radius:6px; }
+#drop.over { border-color:#fff; background:#1d1d1d; }
+#drop strong { font-weight:500; font-size:17px; }
+label.check { display:flex; gap:10px; align-items:center; min-height:36px; font-size:15px; cursor:pointer; }
+.bar { height:6px; background:#222; border-radius:3px; overflow:hidden; }
+.bar i { display:block; height:100%; width:0; background:var(--fg); }
+.up { display:grid; gap:6px; }
+.up div:first-child { display:flex; justify-content:space-between; gap:12px; }
+.up .n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.up span:last-child, .num { font-variant-numeric:tabular-nums; }
+
+textarea { width:100%; min-height:120px; resize:vertical; font:inherit; padding:12px; border:1px solid var(--line); border-radius:5px; background:var(--panel); color:#e2e2e2; }
+ul { list-style:none; margin:0; padding:0; }
+li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; padding:13px 0; border-top:1px solid var(--line); align-items:center; }
+li.pick { grid-template-columns:auto minmax(0,1fr); cursor:pointer; }
+li .n { overflow-wrap:anywhere; color:#e2e2e2; }
+.empty { padding:16px 0; border-top:1px solid var(--line); }
+@media (max-width:560px) { li:not(.pick) { grid-template-columns:minmax(0,1fr); } li .row button { flex:1; } header h1 { flex-basis:calc(100% - 110px); } }
+
+#toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#ececec; color:#000; padding:11px 16px; border-radius:6px; max-width:calc(100vw - 32px); width:max-content; font-size:15px; }
+dialog { background:#111; color:var(--fg); border:1px solid #3a3a3a; border-radius:8px; padding:20px; width:min(360px,calc(100vw - 32px)); }
+dialog::backdrop { background:rgba(0,0,0,.7); }
+dialog form { display:grid; gap:10px; }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main id="gate">
+  <form id="gateForm">
+    <h1>Voop Hold</h1>
+    <p id="gateNote" class="dim" hidden></p>
+    <input id="user" type="text" value="Voop Hold" autocomplete="username" hidden>
+    <input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <input id="pw2" type="password" placeholder="Repeat password" aria-label="Repeat password" autocomplete="new-password" hidden>
+    <button id="unlock" class="main">Unlock</button>
+    <p id="gateErr" class="err" role="alert"></p>
+  </form>
+</main>
+
+<main id="vault" hidden>
+  <header>
+    <h1>Voop Hold</h1>
+    <button id="usage" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle id="ring" cx="12" cy="12" r="9.5" pathLength="100"/></svg><span id="pct" class="num">0%</span></button>
+    <button id="refresh">Refresh</button>
+    <button id="lock">Lock</button>
+    <button id="lockAll">Lock all devices</button>
+  </header>
+
+  <section aria-label="Upload">
+    <button id="drop" type="button"><strong>Tap to choose files, or drag them here</strong><span class="dim">Up to 200 MB each. Removed after 24 hours unless held.</span></button>
+    <input id="pick" type="file" multiple hidden>
+    <label class="check"><input id="once" type="checkbox"> Delete these files after they're downloaded</label>
+    <div id="upbox" class="up" hidden>
+      <div><span class="n" id="upName"></span><span id="upPct"></span></div>
+      <div class="bar" id="upBar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="row between"><span class="dim" id="upNote"></span><button id="upCancel" class="quiet">Cancel</button></div>
+    </div>
+  </section>
+
+  <section aria-label="Shared text">
+    <div class="row between"><h2>Shared text</h2><span class="dim" id="clipNote"></span></div>
+    <textarea id="clip" aria-label="Shared text" placeholder="Paste or type here, then press Save text"></textarea>
+    <div class="row"><button id="clipSave" class="main">Save text</button><button id="clipCopy">Copy text</button><button id="clipClear">Clear</button></div>
+  </section>
+
+  <section aria-label="Files">
+    <div class="row between"><h2 id="count">Files</h2><button id="multi">Select multiple</button></div>
+    <div class="row" id="multiBar" hidden><span id="multiCount" class="dim"></span><button id="dlAll">Download All</button><button id="rmAll">Delete All</button></div>
+    <ul id="list"></ul>
+  </section>
+
+  <section aria-label="Hold Section">
+    <div class="row between"><h2>Hold Section</h2><span class="dim num" id="heldNote"></span></div>
+    <ul id="held"></ul>
+  </section>
+
+  <div><button id="change" class="quiet">Change password</button></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="dlgForm">
+    <h2 id="dlgT">Change password</h2>
+    <input type="text" value="Voop Hold" autocomplete="username" hidden>
+    <input id="cur" type="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required>
+    <input id="nw" type="password" placeholder="New password (8 or more characters)" aria-label="New password" autocomplete="new-password" minlength="8" required>
+    <input id="nw2" type="password" placeholder="Repeat new password" aria-label="Repeat new password" autocomplete="new-password" required>
+    <p id="dlgErr" class="err" role="alert"></p>
+    <div class="row"><button class="main" id="dlgGo">Change password</button><button type="button" id="dlgNo">Cancel</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Voop Hold needs JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

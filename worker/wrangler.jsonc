@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voop-hold",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "ORIGIN": "https://varun-emm.github.io" },
+  "d1_databases": [{ "binding": "DB", "database_name": "voop-hold", "database_id": "a1958af8-c2e1-4bc2-8855-edde21e16482" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "48d72d92b7c74f6dab5cab551897780a" }]
+}
