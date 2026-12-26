@@ -52,6 +52,7 @@ section > * { min-width:0; }
 
 #drop { display:grid; gap:4px; place-items:center; text-align:center; width:100%; padding:30px 16px; border:1.5px dashed #555; background:var(--panel); border-radius:6px; }
 #drop.over { border-color:#fff; background:#1d1d1d; }
+#drop svg { width:34px; height:34px; margin-bottom:6px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 #drop strong { font-weight:500; font-size:17px; }
 label.check { display:flex; gap:10px; align-items:center; min-height:36px; font-size:15px; cursor:pointer; }
 .bar { height:6px; background:#222; border-radius:3px; overflow:hidden; }
@@ -99,7 +100,7 @@ dialog form { display:grid; gap:10px; }
   </header>
 
   <section aria-label="Upload">
-    <button id="drop" type="button"><strong>Tap to choose files, or drag them here</strong><span class="dim">Up to 200 MB each. Removed after 24 hours unless held.</span></button>
+    <button id="drop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><strong>Tap to choose files, or drag them here</strong><span class="dim">Up to 200 MB each. Removed after 24 hours unless held.</span></button>
     <input id="pick" type="file" multiple hidden>
     <label class="check"><input id="once" type="checkbox"> Delete these files after they're downloaded</label>
     <div id="upbox" class="up" hidden>
